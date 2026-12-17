@@ -1,9 +1,10 @@
 import { prices, champagnes, champagneSuffix } from "../data/siteData";
+import { splitAmounts } from "../lib/phrases";
 
 /**
  * SYSTEM / PRICE：料金カード3枚（中央＝主訴求おすすめ）＋その他ブロック。
  * 料金は確定実データ・税込明記。指名料/同伴料/サービス料/TAX は実態未確認のため未掲載。
- * お支払いは確認中表記。シャンパンは銘柄のみ・金額非掲載。文言・注記は一切変えない。
+ * シャンパンは銘柄のみ・金額非掲載。
  * 料金・シャンパン・延長・支払い・注記は app/data/siteData.ts に一元管理。
  */
 export default function System() {
@@ -59,15 +60,34 @@ export default function System() {
           <dl>
             {/* 延長料金（確定・税込） */}
             <dt>延長</dt>
-            <dd>{prices.extend}</dd>
+            <dd>
+              {/* 金額は途中で改行しない（「7,000」と「円」が別の行に分かれるのを防ぐ） */}
+              {splitAmounts(prices.extend).map((part, i) =>
+                part.isAmount ? (
+                  <span key={i} className="nowrap">
+                    {part.text}
+                  </span>
+                ) : (
+                  part.text
+                )
+              )}
+            </dd>
 
             {/* シャンパン・ボトルは銘柄のみ。金額は非掲載（方針） */}
             <dt>シャンパン</dt>
             <dd>{champagnes.join("／") + champagneSuffix}</dd>
 
-            {/* お支払い方法：未確認。確認後に差し替え（指名料/同伴料/サービス料/TAX は実態未確認のため未掲載） */}
+            {/* お支払い方法（指名料/同伴料/サービス料/TAX は実態未確認のため未掲載） */}
             <dt>お支払い</dt>
-            <dd>{prices.payment}</dd>
+            <dd>
+              {/* 支払い方法の1つ1つは途中で改行しない（「クレジットカー／ド」と切れるのを防ぐ） */}
+              {prices.payment.split("・").map((method, i) => (
+                <span key={i}>
+                  {i > 0 && "・"}
+                  <span className="nowrap">{method}</span>
+                </span>
+              ))}
+            </dd>
           </dl>
           <p className="price-notes">
             {prices.notes[0]}

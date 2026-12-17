@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { shop } from "../data/siteData";
 import { publicFileExists } from "../lib/publicImage";
+import Phrases from "./Phrases";
 
 /**
  * ヒーロー。左にロゴ・コピー・CTA、右に店内メイン写真（4:3 横長・cover 中央）。
@@ -30,7 +31,9 @@ export default function Hero() {
           <p className="h-sub hero-anim d3">
             大阪・北新地（曽根崎新地）。
             <br />
-            日常を離れ、ゆったりとした大人の時間をお過ごしください。
+            {/* 意味の切れ目で折り返す（スマホで「お／過ごしください」と切れるのを防ぐ）。
+                句読点だけで区切ると後半が画面幅より長くなるため、区切りを直接指定している */}
+            <Phrases parts={["日常を離れ、", "ゆったりとした大人の時間を", "お過ごしください。"]} />
           </p>
           <div className="hero-cta hero-anim d4">
             <a className="btn btn-primary" href="#reserve">

@@ -7,6 +7,8 @@ import Footer from "../../components/Footer";
 import ClientEffects from "../../components/ClientEffects";
 import BackToTop from "../../components/BackToTop";
 import { getPostBySlug, getPublishedSlugs } from "../../lib/queries/posts";
+import { getWeeklyShifts } from "../../lib/queries/shifts";
+import { hasVisibleSchedule } from "../../lib/schedule";
 import { formatJstDate } from "../../lib/date";
 import { shop } from "../../data/siteData";
 
@@ -56,14 +58,16 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  // 出勤表がトップに出ているときだけ、ナビに「SCHEDULE」を出す（出ていなければ移動先が無いため）
+  const [post, week] = await Promise.all([getPostBySlug(slug), getWeeklyShifts()]);
+  const showSchedule = hasVisibleSchedule(week);
 
   // 下書きや存在しないURL名はここで404にする（権限設定の時点で読めない）
   if (!post) notFound();
 
   return (
     <>
-      <Header variant="page" />
+      <Header variant="page" showSchedule={showSchedule} />
 
       <main className="section page-main">
         <div className="wrap">
@@ -97,7 +101,7 @@ export default async function PostPage({
         </div>
       </main>
 
-      <Footer variant="page" />
+      <Footer variant="page" showSchedule={showSchedule} />
       <ClientEffects />
       <BackToTop />
     </>

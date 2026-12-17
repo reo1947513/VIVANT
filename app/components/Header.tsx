@@ -22,11 +22,29 @@ const SECTIONS = [
   { hash: "#access", label: "ACCESS" },
 ] as const;
 
+/**
+ * 実際に出すナビ項目。
+ * 出勤表（SCHEDULE）は、出勤が1件も入っていない週は区画ごと出ない（app/lib/schedule.ts）。
+ * そのときにリンクだけ残すと、押しても何も起きないため、区画と同じ判定で外す。
+ */
+function visibleSections(showSchedule: boolean) {
+  return SECTIONS.filter((section) => showSchedule || section.hash !== "#schedule");
+}
+
 function href(hash: string, variant: Variant): string {
   return variant === "home" ? hash : `/${hash}`;
 }
 
-export default function Header({ variant = "home" }: { variant?: Variant }) {
+export default function Header({
+  variant = "home",
+  showSchedule = false,
+}: {
+  variant?: Variant;
+  /** 出勤表の区画がページに出ているか（app/lib/schedule.ts の hasVisibleSchedule の結果） */
+  showSchedule?: boolean;
+}) {
+  const sections = visibleSections(showSchedule);
+
   return (
     <>
       <header className="header" id="header">
@@ -40,7 +58,7 @@ export default function Header({ variant = "home" }: { variant?: Variant }) {
           </a>
 
           <nav className="nav">
-            {SECTIONS.map((section) => (
+            {sections.map((section) => (
               <a key={section.hash} href={href(section.hash, variant)}>
                 {section.label}
               </a>
@@ -68,7 +86,7 @@ export default function Header({ variant = "home" }: { variant?: Variant }) {
 
       <div className="mobile-nav" id="mobileNav">
         <ul>
-          {SECTIONS.map((section) => (
+          {sections.map((section) => (
             <li key={section.hash}>
               <a href={href(section.hash, variant)}>{section.label}</a>
             </li>

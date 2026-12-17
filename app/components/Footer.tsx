@@ -18,7 +18,24 @@ const SECTIONS = [
   { hash: "#access", label: "ACCESS" },
 ] as const;
 
-export default function Footer({ variant = "home" }: { variant?: Variant }) {
+/**
+ * 実際に出すナビ項目。
+ * 出勤表（SCHEDULE）は、出勤が1件も入っていない週は区画ごと出ない（app/lib/schedule.ts）。
+ * そのときにリンクだけ残すと、押しても何も起きないため、区画と同じ判定で外す。
+ */
+function visibleSections(showSchedule: boolean) {
+  return SECTIONS.filter((section) => showSchedule || section.hash !== "#schedule");
+}
+
+export default function Footer({
+  variant = "home",
+  showSchedule = false,
+}: {
+  variant?: Variant;
+  /** 出勤表の区画がページに出ているか（app/lib/schedule.ts の hasVisibleSchedule の結果） */
+  showSchedule?: boolean;
+}) {
+  const sections = visibleSections(showSchedule);
   const href = (hash: string) => (variant === "home" ? hash : `/${hash}`);
 
   return (
@@ -26,7 +43,7 @@ export default function Footer({ variant = "home" }: { variant?: Variant }) {
       <div className="wrap">
         <span className="logo logo--footer" role="img" aria-label={shop.nameEn}></span>
         <nav className="footer-nav">
-          {SECTIONS.map((section) => (
+          {sections.map((section) => (
             <a key={section.hash} href={href(section.hash)}>
               {section.label}
             </a>
@@ -34,7 +51,10 @@ export default function Footer({ variant = "home" }: { variant?: Variant }) {
           <a href="/blog">BLOG</a>
         </nav>
         <p className="f-meta">
-          〒{shop.address.postal} {shop.address.line1} {shop.address.line2}
+          {/* 住所の塊ごとに改行する（建物名が「シャ／ンテ」のように途中で切れるのを防ぐ） */}
+          <span className="nowrap">〒{shop.address.postal}</span>{" "}
+          <span className="phrase">{shop.address.line1}</span>{" "}
+          <span className="nowrap">{shop.address.line2}</span>
           <br />
           TEL {shop.tel.display} ／ {shop.hours.range}（{shop.hours.daysNote}・{shop.closed}定休）
         </p>
