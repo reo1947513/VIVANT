@@ -6,6 +6,8 @@ import Footer from "../components/Footer";
 import ClientEffects from "../components/ClientEffects";
 import BackToTop from "../components/BackToTop";
 import { getPublishedPosts } from "../lib/queries/posts";
+import { getWeeklyShifts } from "../lib/queries/shifts";
+import { hasVisibleSchedule } from "../lib/schedule";
 import { formatJstDate } from "../lib/date";
 import { shop } from "../data/siteData";
 
@@ -29,11 +31,13 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogIndexPage() {
-  const posts = await getPublishedPosts();
+  // 出勤表がトップに出ているときだけ、ナビに「SCHEDULE」を出す（出ていなければ移動先が無いため）
+  const [posts, week] = await Promise.all([getPublishedPosts(), getWeeklyShifts()]);
+  const showSchedule = hasVisibleSchedule(week);
 
   return (
     <>
-      <Header variant="page" />
+      <Header variant="page" showSchedule={showSchedule} />
 
       <main className="section page-main">
         <div className="wrap">
@@ -78,7 +82,7 @@ export default async function BlogIndexPage() {
         </div>
       </main>
 
-      <Footer variant="page" />
+      <Footer variant="page" showSchedule={showSchedule} />
       <ClientEffects />
       <BackToTop />
     </>

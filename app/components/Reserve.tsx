@@ -10,8 +10,24 @@ import { getSiteLinks } from "../lib/queries/links";
  *
  * 電話・営業時間・定休は app/data/siteData.ts に一元管理。
  */
+/**
+ * 予約・問い合わせの主な窓口は公式LINEにする（2026-12 決定）。
+ * 先頭のボタンだけが塗りの目立つボタンになるため、LINE があれば先頭へ移す。
+ * Instagram のプロフィールでも「ご来店の方は公式LINEまで」と案内しており、案内先を揃える目的。
+ * それ以外の並びは管理画面の並び順のまま。
+ *
+ * SNSアイコン（ACCESS 欄）や構造化データの並びは変えない。ここは予約欄のボタンだけの話。
+ */
+const PRIMARY_PLATFORM = "line";
+
+function sortForReserve<T extends { platform: string }>(links: T[]): T[] {
+  const primary = links.filter((l) => l.platform === PRIMARY_PLATFORM);
+  const others = links.filter((l) => l.platform !== PRIMARY_PLATFORM);
+  return [...primary, ...others];
+}
+
 export default async function Reserve() {
-  const links = (await getSiteLinks()).filter((l) => l.url !== "");
+  const links = sortForReserve((await getSiteLinks()).filter((l) => l.url !== ""));
 
   return (
     <section className="section" id="reserve">
@@ -36,7 +52,7 @@ export default async function Reserve() {
 
           <div className="reserve-card reveal">
             <div className="rlabel">ONLINE</div>
-            <div className="rja">SNS・LINEでのお問い合わせ</div>
+            <div className="rja">LINE・SNSでのお問い合わせ</div>
 
             {links.length === 0 ? (
               <div className="rhours">現在準備中です。お電話にてご連絡ください。</div>

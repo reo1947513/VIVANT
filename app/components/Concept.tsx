@@ -1,4 +1,5 @@
 import { concept } from "../data/siteData";
+import Phrases from "./Phrases";
 
 /** CONCEPT：中央寄せ＋左右のぼかし煙。文言は app/data/siteData.ts に一元管理。 */
 export default function Concept() {
@@ -14,7 +15,10 @@ export default function Concept() {
         </div>
         <div className="concept-body reveal">
           {concept.lines.map((line, i) => (
-            <p key={i}>{line}</p>
+            /* 句読点の位置で折り返し、「で、」などが1行に取り残されないようにする */
+            <p key={i}>
+              <Phrases text={line} />
+            </p>
           ))}
         </div>
       </div>

@@ -12,7 +12,7 @@
   --orange-line:   rgba(207,106,30,0.30);
   --ink:       #f0ebe3;
   --ink-dim:   #b3a596;
-  --ink-faint: #7d7163;
+  --ink-faint: #8f8475;   /* 背景との明暗差を読みやすさの基準（4.5倍）以上にするため #7d7163 から明るくした */
   --hairline:  rgba(207,106,30,0.16);
 
   /* 見出しと数字の2書体は自前配信（app/layout.tsx で読み込み、変数で受け取る）。
@@ -522,6 +522,21 @@ ul{ list-style:none; }
   to{ opacity:1; transform:none; }
 }
 
+/* 見出し（h1）と店内写真だけは、透明から始めず「浮かび上がる動き」だけにする。
+
+   ページの主役になる大きな要素が透明の状態で描かれると、表示速度の計測
+   （LCP：一番大きな要素が出た時刻）が「主役が一度も表示されなかった」と判定し、
+   PageSpeed Insights のモバイルで LCP が計測不能（NO_LCP）、スコアも出なくなっていた。
+   動きは残しつつ、最初から見えている状態にしておく。 */
+.hero .h-copy.hero-anim,
+.hero .hero-right.hero-anim{
+  opacity:1;
+  animation-name:heroRise;
+}
+@keyframes heroRise{
+  to{ transform:none; }
+}
+
 /* ===================== CONCEPT ===================== */
 .concept{ text-align:center; position:relative; overflow:hidden; }
 .concept .smoke{
@@ -542,6 +557,17 @@ ul{ list-style:none; }
   color:var(--ink);
 }
 .concept-body p{ margin-bottom:.2em; }
+
+/* 句読点で区切った塊（app/components/Phrases.tsx）。塊の途中では改行されにくくなる。
+   塊が画面幅より長いときは塊の中で普通に折り返すので、はみ出しはしない。 */
+.phrase{
+  display:inline-block;
+  /* 塊が長く、塊の中で折り返すことになった場合も、対応するブラウザでは
+     文節の切れ目を選んで改行させる（未対応のブラウザでは従来どおりの改行） */
+  word-break:auto-phrase;
+}
+/* 金額・郵便番号・建物名など、途中で改行させたくない短い語 */
+.nowrap{ white-space:nowrap; }
 
 /* ===================== FEATURES ===================== */
 .features-grid{
@@ -998,7 +1024,10 @@ ul{ list-style:none; }
   display:inline-block;
   font-family:var(--font-sans);
   font-weight:300;
-  font-size:2.3rem;
+  /* スマホの狭い枠でも番号が途中で改行されないよう、幅に合わせて文字を縮め、折り返しも禁止する
+     （以前は「06-6690-」と「8636」が2行に分かれていた） */
+  font-size:clamp(1.6rem, 7vw, 2.3rem);
+  white-space:nowrap;
   color:var(--ink);
   letter-spacing:.1em;
   font-variant-numeric:lining-nums tabular-nums;
@@ -1189,6 +1218,9 @@ ul{ list-style:none; }
 .to-top svg{ width:22px; height:22px; display:block; }
 
 @media (max-width:520px){
+  /* スマホでは特徴を1列にする。2列のままだと1枚の幅が狭く、
+     見出しが「心地よいお／もてなし」と切れ、説明文も1〜2文字ずつ改行されていた */
+  .features-grid{ grid-template-columns:1fr; }
   .cast-slot{ flex-basis:66%; }   /* モバイル：中央を大きく、左右は端だけ覗かせる peek 表示 */
   .wrap{ --wrap-pad:20px; }
   /* スマホは親指で押しやすいよう少し大きめ・端から少し内側に */

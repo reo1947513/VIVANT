@@ -40,6 +40,8 @@ export default async function StructuredData() {
     areaServed: seo.areaServed,
     openingHours: seo.openingHours,
     priceRange: seo.priceRange,
+    // 使える支払い方法（料金欄の「お支払い」と同じ文言を出す）
+    paymentAccepted: prices.payment,
     currenciesAccepted: "JPY",
     /* 公式な発信先。同名の別店舗と取り違えられるのを防ぐ */
     sameAs: links.map((l) => l.url),

@@ -1,6 +1,10 @@
 import { features } from "../data/siteData";
+import Phrases from "./Phrases";
 
-/** FEATURES：4カラムのアイコン＋見出し＋説明。線画 SVG。見出し・説明文は app/data/siteData.ts に一元管理。 */
+/**
+ * FEATURES：4カラムのアイコン＋見出し＋説明。線画 SVG。見出し・説明文は app/data/siteData.ts に一元管理。
+ * 説明文は句読点の位置で折り返す（Phrases）。狭い画面で「を。」だけが次の行に残るのを防ぐため。
+ */
 export default function Features() {
   return (
     <section className="section section--alt" id="features">
@@ -20,9 +24,9 @@ export default function Features() {
             </div>
             <h3>{features[0].title}</h3>
             <p>
-              {features[0].lines[0]}
+              <Phrases text={features[0].lines[0]} />
               <br />
-              {features[0].lines[1]}
+              <Phrases text={features[0].lines[1]} />
             </p>
           </div>
           <div className="feature reveal">
@@ -34,9 +38,9 @@ export default function Features() {
             </div>
             <h3>{features[1].title}</h3>
             <p>
-              {features[1].lines[0]}
+              <Phrases text={features[1].lines[0]} />
               <br />
-              {features[1].lines[1]}
+              <Phrases text={features[1].lines[1]} />
             </p>
           </div>
           <div className="feature reveal">
@@ -47,23 +51,24 @@ export default function Features() {
             </div>
             <h3>{features[2].title}</h3>
             <p>
-              {features[2].lines[0]}
+              <Phrases text={features[2].lines[0]} />
               <br />
-              {features[2].lines[1]}
+              <Phrases text={features[2].lines[1]} />
             </p>
           </div>
           <div className="feature reveal">
             <div className="icon">
               <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.3">
+                {/* 円記号（¥）。以前はドル記号に見える形だったため、円の料金に合わせた */}
                 <circle cx="24" cy="24" r="15" />
-                <path d="M24 15v18M20 20h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6" />
+                <path d="M18 15l6 9 6-9M24 24v10M19 25h10M19 30h10" />
               </svg>
             </div>
             <h3>{features[3].title}</h3>
             <p>
-              {features[3].lines[0]}
+              <Phrases text={features[3].lines[0]} />
               <br />
-              {features[3].lines[1]}
+              <Phrases text={features[3].lines[1]} />
             </p>
           </div>
         </div>

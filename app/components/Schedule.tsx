@@ -1,6 +1,7 @@
 import { formatDateParts } from "../lib/date";
 import type { ShiftWeek } from "../lib/queries/shifts";
 import type { ShiftStatus } from "../lib/types";
+import { hasVisibleSchedule } from "../lib/schedule";
 
 /**
  * SCHEDULE：今日から7日分の出勤予定。
@@ -13,6 +14,7 @@ import type { ShiftStatus } from "../lib/types";
  *
  * 全員が全日「未定」のときは区画ごと出さない。まだ何も入力されていない状態で
  * △ が並ぶ表を見せても、来店の判断材料にならないため。
+ * この判定は app/lib/schedule.ts にまとめてあり、ナビの「SCHEDULE」リンクの表示とも共通。
  */
 const MARKS: Record<ShiftStatus, string> = {
   work: "○",
@@ -27,12 +29,7 @@ const MARK_LABELS: Record<ShiftStatus, string> = {
 };
 
 export default function Schedule({ week }: { week: ShiftWeek }) {
-  if (week.casts.length === 0) return null;
-
-  const hasAnyDecided = week.casts.some((cast) =>
-    cast.statuses.some((status) => status !== "undecided")
-  );
-  if (!hasAnyDecided) return null;
+  if (!hasVisibleSchedule(week)) return null;
 
   return (
     <section className="section section--alt" id="schedule">

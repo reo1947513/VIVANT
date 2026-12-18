@@ -17,6 +17,7 @@ import { getPublishedCasts } from "./lib/queries/casts";
 import { getPublishedGalleryImages } from "./lib/queries/gallery";
 import { getWeeklyShifts } from "./lib/queries/shifts";
 import { getPublishedPosts } from "./lib/queries/posts";
+import { hasVisibleSchedule } from "./lib/schedule";
 
 /**
  * BAR VIVANT 集客LP。
@@ -42,11 +43,17 @@ export default async function Home() {
     getPublishedPosts(3),
   ]);
 
+  // 出勤表の区画が出ないときは、ナビの「SCHEDULE」リンクも外す（押しても移動先が無いため）
+  const showSchedule = hasVisibleSchedule(week);
+
   return (
     <>
       {/* 店舗情報を機械が読み取れる形で埋め込む。画面には何も出ない */}
       <StructuredData />
-      <Header />
+      <Header showSchedule={showSchedule} />
+      {/* ページの本文。ヘッダー・フッターと区別できるよう main で囲む
+          （読み上げソフトで「本文へ移動」ができるようにするため） */}
+      <main>
       <Hero />
       <Concept />
       <Features />
@@ -59,7 +66,8 @@ export default async function Home() {
       <BlogTeaser posts={posts} />
       <Access />
       <Reserve />
-      <Footer />
+      </main>
+      <Footer showSchedule={showSchedule} />
       {/* カルーセル以外のクライアント挙動（reveal・ヒーロー読み込み・ヘッダー・ハンバーガー・リロード時の最上部復帰） */}
       <ClientEffects />
       {/* トップに戻るボタン（スクロールで右下にフェード表示） */}
